@@ -92,6 +92,14 @@ set(SOURCES
     src/frames/ePropertyFrame/ui/elementpropertyframe.ui
     src/frames/exportDialog/exportbinarydialog.h
     src/frames/exportDialog/exportbinarydialog.cpp
+    src/simulator/k1804simulator.h
+    src/simulator/k1804simulator.cpp
+    src/simulator/k1804consoleengine.h
+    src/simulator/k1804consoleengine.cpp
+    src/frames/testingFrame/k1804terminalwidget.h
+    src/frames/testingFrame/k1804terminalwidget.cpp
+    src/frames/testingFrame/k1804testingwidget.h
+    src/frames/testingFrame/k1804testingwidget.cpp
 
     src/core/version.h
     src/core/updatemanager.h
@@ -197,3 +205,18 @@ target_link_libraries(drawflow_regression_tests PRIVATE
     Qt6::Core Qt6::Gui Qt6::Widgets Qt6::Svg Qt6::Xml Qt6::Network)
 add_test(NAME drawflow_regression_tests COMMAND drawflow_regression_tests)
 set_tests_properties(drawflow_regression_tests PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
+add_executable(test_k1804_simulator tests/test_k1804_simulator.cpp ${CANVAS_TEST_SOURCES}
+    src/simulator/k1804simulator.h
+    src/simulator/k1804simulator.cpp
+    src/simulator/k1804consoleengine.h
+    src/simulator/k1804consoleengine.cpp
+    src/frames/testingFrame/k1804terminalwidget.h
+    src/frames/testingFrame/k1804terminalwidget.cpp
+    src/frames/testingFrame/k1804testingwidget.h
+    src/frames/testingFrame/k1804testingwidget.cpp
+    src/themes/thememanager.h)
+target_link_libraries(test_k1804_simulator PRIVATE
+    Qt6::Core Qt6::Gui Qt6::Widgets Qt6::Svg Qt6::Xml Qt6::Network Qt6::Test)
+add_test(NAME test_k1804_simulator COMMAND test_k1804_simulator)
+set_tests_properties(test_k1804_simulator PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")

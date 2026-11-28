@@ -43,6 +43,8 @@ QScrollBar::handle:vertical:hover, QScrollBar::handle:horizontal:hover { backgro
 QPushButton#pageTabBtn, QToolButton#addPageBtn, QPushButton#addPageBtn, QLabel#zoomLabel { color: #b5c2d2; border-color: #384352; }
 QPushButton#pageTabBtn:hover, QToolButton#addPageBtn:hover, QPushButton#addPageBtn:hover { background-color: #344253; color: #ffffff; }
 QPushButton#pageTabBtn[active="true"] { background-color: #303c4b; color: #bad7fb; border-color: #384352; border-top: 2px solid #7aa2d6; }
+QToolButton#pageCloseBtn { color: #94a3b8; }
+QToolButton#pageCloseBtn:hover { background-color: #7f1d1d; color: #fecaca; }
 QFrame#shapeCard { background-color: #293340; border-color: #465467; }
 QFrame#shapeCard:hover { background-color: #344253; border-color: #71839a; }
 QFrame#shapeCard[active="true"] { background-color: #334962; border-color: #7aa2d6; }
@@ -71,3 +73,19 @@ QLabel#helpBadgeGreen { background-color: #243d32; color: #a6dfbd; border-color:
 QLabel#helpBadgePurple { background-color: #3e324e; color: #d8bdf0; border-color: #725b8a; }
 QLabel#helpBadgeAmber { background-color: #483b2c; color: #efcf98; border-color: #846b49; }
 QLabel#lblAppVersion { color: #B8C4D4; }
+QWidget#modeTabBar, QWidget#testingTopBar { background-color: #232a35; color: #dbe2ec; border-color: #384352; }
+QPushButton#modeTabBtn { background-color: transparent; color: #b5c2d2; border: none; border-bottom: 2px solid transparent; border-right: 1px solid #384352; border-radius: 0px; padding: 4px 16px; }
+QPushButton#modeTabBtn:hover { background-color: #344253; color: #ffffff; }
+QPushButton#modeTabBtn[active="true"] { background-color: #303c4b; color: #bad7fb; border-right: 1px solid #384352; border-bottom: 2px solid #7aa2d6; font-weight: 700; }
+QWidget#testingInspector { background-color: #202731; border-left: 1px solid #384352; }
+QWidget#testingInspector QScrollArea, QWidget#testingInspectorContent { background-color: transparent; }
+QPlainTextEdit#k1804Terminal { background-color: #11161d; color: #e2e8f0; border: none; }
+QLabel#testingSectionTitle { color: #a9c8ed; }
+QLabel#testingHintLabel { color: #94a3b8; }
+QLabel#testingStatusLabel { background-color: #171d25; color: #e2e8f0; border-color: #465467; }
+QLabel#flagBadge { background-color: #171d25; color: #9eacbd; border-color: #465467; }
+QLabel#flagBadge[active="true"] { background-color: #315a88; color: #ffffff; border-color: #7aa2d6; }
+QLabel#stackCell { background-color: #171d25; color: #e2e8f0; border-color: #465467; }
+QLabel#stackCell[changed="true"] { background-color: #315a88; color: #ffffff; border-color: #7aa2d6; font-weight: 700; }
+QTableWidget#registerTable { background-color: #171d25; color: #e2e8f0; gridline-color: #384352; border-color: #465467; selection-background-color: #334e6f; selection-color: #ffffff; }
+QTableWidget#registerTable::item { padding: 0px 4px; }

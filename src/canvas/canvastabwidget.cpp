@@ -4,7 +4,9 @@
 
 #include <QHBoxLayout>
 #include <QLabel>
+#include <QMenu>
 #include <QPushButton>
+#include <QToolButton>
 #include <QVBoxLayout>
 
 namespace editor {
@@ -34,11 +36,7 @@ CanvasTabWidget::CanvasTabWidget(CanvasView *view, QWidget *parent)
   barLayout->addLayout(pagesLayout_);
 
   // Первая страница по умолчанию
-  auto firstBtn = new QPushButton(QStringLiteral("Страница 1"), bottomBar_);
-  firstBtn->setObjectName(QStringLiteral("pageTabBtn"));
-  firstBtn->setFixedHeight(20);
-  connect(firstBtn, &QPushButton::clicked, this,
-          &CanvasTabWidget::onPageButtonClicked);
+  auto firstBtn = createPageButton(QStringLiteral("Страница 1"));
   pageButtons_.append(firstBtn);
   pagesLayout_->addWidget(firstBtn);
 
@@ -77,11 +75,7 @@ void CanvasTabWidget::setPages(const QStringList &names, int activeIndex) {
   pageButtons_.clear();
 
   for (const QString &name : names) {
-    auto btn = new QPushButton(name, bottomBar_);
-    btn->setObjectName(QStringLiteral("pageTabBtn"));
-    btn->setFixedHeight(20);
-    connect(btn, &QPushButton::clicked, this,
-            &CanvasTabWidget::onPageButtonClicked);
+    auto btn = createPageButton(name);
     pageButtons_.append(btn);
     pagesLayout_->addWidget(btn);
   }
@@ -90,14 +84,19 @@ void CanvasTabWidget::setPages(const QStringList &names, int activeIndex) {
   updatePageButtonsStyle();
 }
 
+void CanvasTabWidget::setActivePage(int index) {
+  if (pageButtons_.isEmpty())
+    return;
+  const int bounded = qBound(0, index, pageButtons_.size() - 1);
+  if (bounded == currentPageIndex_)
+    return;
+  currentPageIndex_ = bounded;
+  updatePageButtonsStyle();
+}
+
 void CanvasTabWidget::onAddPageClicked() {
   int newIndex = pageButtons_.size() + 1;
-  auto btn = new QPushButton(QStringLiteral("Страница %1").arg(newIndex),
-                             bottomBar_);
-  btn->setObjectName(QStringLiteral("pageTabBtn"));
-  btn->setFixedHeight(20);
-  connect(btn, &QPushButton::clicked, this,
-          &CanvasTabWidget::onPageButtonClicked);
+  auto btn = createPageButton(QStringLiteral("Страница %1").arg(newIndex));
   pageButtons_.append(btn);
   pagesLayout_->addWidget(btn);
 
@@ -105,6 +104,51 @@ void CanvasTabWidget::onAddPageClicked() {
   updatePageButtonsStyle();
   emit pageAdded();
   emit pageChanged(currentPageIndex_);
+}
+
+QPushButton *CanvasTabWidget::createPageButton(const QString &name) {
+  auto *btn = new QPushButton(name, bottomBar_);
+  btn->setObjectName(QStringLiteral("pageTabBtn"));
+  btn->setFixedHeight(20);
+  btn->setContextMenuPolicy(Qt::CustomContextMenu);
+  connect(btn, &QPushButton::clicked, this,
+          &CanvasTabWidget::onPageButtonClicked);
+
+  auto *btnLayout = new QHBoxLayout(btn);
+  btnLayout->setContentsMargins(0, 0, 4, 0);
+  btnLayout->setSpacing(0);
+  btnLayout->addStretch(1);
+
+  auto *closeBtn = new QToolButton(btn);
+  closeBtn->setObjectName(QStringLiteral("pageCloseBtn"));
+  closeBtn->setText(QStringLiteral("×"));
+  closeBtn->setFixedSize(14, 14);
+  closeBtn->setAutoRaise(true);
+  closeBtn->setCursor(Qt::PointingHandCursor);
+  closeBtn->setToolTip(QStringLiteral("Удалить лист"));
+  btnLayout->addWidget(closeBtn);
+
+  connect(closeBtn, &QToolButton::clicked, this, [this, btn]() {
+    int idx = pageButtons_.indexOf(btn);
+    if (idx >= 0 && pageButtons_.size() > 1) {
+      emit pageCloseRequested(idx);
+    }
+  });
+
+  connect(btn, &QWidget::customContextMenuRequested, this,
+          [this, btn](const QPoint &pos) {
+            int idx = pageButtons_.indexOf(btn);
+            if (idx < 0)
+              return;
+            QMenu menu(btn);
+            QAction *delAction = menu.addAction(QStringLiteral("Удалить лист"));
+            delAction->setEnabled(pageButtons_.size() > 1);
+            if (menu.exec(btn->mapToGlobal(pos)) == delAction) {
+              emit pageCloseRequested(idx);
+            }
+          });
+
+  return btn;
 }
 
 void CanvasTabWidget::onPageButtonClicked() {
@@ -120,9 +164,14 @@ void CanvasTabWidget::onPageButtonClicked() {
 }
 
 void CanvasTabWidget::updatePageButtonsStyle() {
+  const bool canClose = pageButtons_.size() > 1;
   for (int i = 0; i < pageButtons_.size(); ++i) {
     QPushButton *btn = pageButtons_[i];
     btn->setProperty("active", i == currentPageIndex_);
+    btn->setProperty("hasClose", canClose);
+    if (auto *closeBtn = btn->findChild<QToolButton *>(QStringLiteral("pageCloseBtn"))) {
+      closeBtn->setVisible(canClose);
+    }
     ThemeManager::refreshWidgetStyle(btn);
   }
 }

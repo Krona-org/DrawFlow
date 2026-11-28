@@ -5,6 +5,7 @@
 #include "src/elements/masterBlockElement/masterblockelement.h"
 #include "src/frames/bParamsDialog/data/helpdialog.h"
 #include "src/frames/exportDialog/exportbinarydialog.h"
+#include "src/frames/testingFrame/k1804testingwidget.h"
 #include "src/themes/thememanager.h"
 #include "updatemanager.h"
 #include "version.h"
@@ -20,8 +21,10 @@
 #include <QLabel>
 #include <QMessageBox>
 #include <QPalette>
+#include <QPushButton>
 #include <QSettings>
 #include <QMenu>
+#include <QStackedWidget>
 #include <QTimer>
 #include <QToolButton>
 
@@ -94,12 +97,55 @@ MainWindow::MainWindow(QWidget *parent)
   // Полностью убираем статус-бар, чтобы внизу не было лишней высокой полосы
   setStatusBar(nullptr);
 
-  // Центральный холст
+  // Центральный холст и переключатель режимов (Схема | Тестирование К1804)
   scene_ = new CanvasScene(this);
   pages_.append({QStringLiteral("Страница 1"), scene_});
   view_ = new CanvasView(scene_, this);
   tabWidget_ = new CanvasTabWidget(view_, this);
-  ui->centralLayout->addWidget(tabWidget_);
+  testingWidget_ = new K1804TestingWidget(this);
+
+  modeTabBar_ = new QWidget(this);
+  modeTabBar_->setObjectName(QStringLiteral("modeTabBar"));
+  modeTabBar_->setAttribute(Qt::WA_StyledBackground, true);
+  modeTabBar_->setFixedHeight(30);
+  auto *modeLayout = new QHBoxLayout(modeTabBar_);
+  modeLayout->setContentsMargins(0, 0, 8, 0);
+  modeLayout->setSpacing(0);
+
+  btnModeSchema_ = new QPushButton(QStringLiteral("Схема"), modeTabBar_);
+  btnModeSchema_->setObjectName(QStringLiteral("modeTabBtn"));
+  btnModeSchema_->setFixedHeight(30);
+  btnModeSchema_->setCursor(Qt::PointingHandCursor);
+
+  btnModeTesting_ = new QPushButton(QStringLiteral("Тестирование К1804"), modeTabBar_);
+  btnModeTesting_->setObjectName(QStringLiteral("modeTabBtn"));
+  btnModeTesting_->setFixedHeight(30);
+  btnModeTesting_->setCursor(Qt::PointingHandCursor);
+
+  modeLayout->addWidget(btnModeSchema_);
+  modeLayout->addWidget(btnModeTesting_);
+  modeLayout->addStretch();
+
+  centralStack_ = new QStackedWidget(this);
+  centralStack_->addWidget(tabWidget_);
+  centralStack_->addWidget(testingWidget_);
+
+  ui->centralLayout->addWidget(modeTabBar_);
+  ui->centralLayout->addWidget(centralStack_, 1);
+
+  connect(btnModeSchema_, &QPushButton::clicked, this, [this]() {
+    switchCentralMode(0);
+  });
+  connect(btnModeTesting_, &QPushButton::clicked, this, [this]() {
+    switchCentralMode(1);
+  });
+  connect(testingWidget_, &K1804TestingWidget::exitToEditorRequested, this,
+          [this]() { switchCentralMode(0); });
+  connect(testingWidget_, &K1804TestingWidget::showBlockOnSchemaRequested, this,
+          &MainWindow::navigateToBlockByAddress);
+
+  switchCentralMode(0);
+  syncTestingPages(false);
 
   // Док-панели с кастомными современными заголовками
   createDockWindows();
@@ -263,10 +309,169 @@ void MainWindow::onAddPage() {
     newScene->setPageFormat(scene_->pageFormat());
   }
 
-  int pageNum = pages_.size() + 1;
+  int pageNum = 1;
+  auto hasName = [&](const QString &candidate) {
+    for (const auto &p : pages_) {
+      if (p.name == candidate)
+        return true;
+    }
+    return false;
+  };
+  while (hasName(QStringLiteral("Страница %1").arg(pageNum))) {
+    ++pageNum;
+  }
   pages_.append({QStringLiteral("Страница %1").arg(pageNum), newScene});
 
   onPageChanged(pages_.size() - 1);
+  QStringList names;
+  names.reserve(pages_.size());
+  for (const auto &p : pages_) {
+    names.append(p.name);
+  }
+  if (tabWidget_) {
+    tabWidget_->setPages(names, activePageIndex_);
+  }
+  syncTestingPages(false);
+}
+
+void MainWindow::onClosePage(int index) {
+  if (pages_.size() <= 1 || index < 0 || index >= pages_.size())
+    return;
+
+  CanvasScene *targetScene = pages_[index].scene;
+  if (targetScene && !targetScene->allElements().isEmpty()) {
+    const auto res = QMessageBox::question(
+        this, QStringLiteral("Удаление листа"),
+        QStringLiteral("Удалить лист \"%1\" и все элементы на нём?")
+            .arg(pages_[index].name),
+        QMessageBox::Yes | QMessageBox::No, QMessageBox::No);
+    if (res != QMessageBox::Yes)
+      return;
+  }
+
+  const bool closingActive = (index == activePageIndex_);
+  if (closingActive) {
+    const int nextIndex = (index + 1 < pages_.size()) ? (index + 1) : (index - 1);
+    onPageChanged(nextIndex);
+  }
+
+  if (index < activePageIndex_) {
+    --activePageIndex_;
+  }
+  pages_.removeAt(index);
+
+  QStringList names;
+  names.reserve(pages_.size());
+  for (const auto &p : pages_) {
+    names.append(p.name);
+  }
+  if (tabWidget_) {
+    tabWidget_->setPages(names, activePageIndex_);
+  }
+
+  syncTestingPages(centralStack_ && centralStack_->currentIndex() == 1);
+  delete targetScene;
+}
+
+void MainWindow::syncTestingPages(bool activateReload) {
+  if (!testingWidget_)
+    return;
+  QList<PageInfo> list;
+  list.reserve(pages_.size());
+  for (const auto &p : pages_) {
+    list.append({p.name, p.scene});
+  }
+  testingWidget_->setPages(list, activePageIndex_);
+  if (activateReload) {
+    testingWidget_->activateAndSync(activePageIndex_);
+  }
+}
+
+void MainWindow::switchCentralMode(int modeIndex) {
+  if (!centralStack_)
+    return;
+  const int target = (modeIndex == 1) ? 1 : 0;
+  centralStack_->setCurrentIndex(target);
+
+  if (btnModeSchema_) {
+    btnModeSchema_->setProperty("active", target == 0);
+    ThemeManager::refreshWidgetStyle(btnModeSchema_);
+  }
+  if (btnModeTesting_) {
+    btnModeTesting_->setProperty("active", target == 1);
+    ThemeManager::refreshWidgetStyle(btnModeTesting_);
+  }
+
+  // Во вкладке тестирования отключаем глобальные горячие клавиши правки холста,
+  // чтобы Ctrl+C/V/X/A, Del и Ctrl+Z/Y работали внутри терминала и таблицы.
+  const bool editEnabled = (target == 0);
+  ui->actionCut->setEnabled(editEnabled);
+  ui->actionCopy->setEnabled(editEnabled);
+  ui->actionPaste->setEnabled(editEnabled);
+  ui->actionDuplicate->setEnabled(editEnabled);
+  ui->actionDelete->setEnabled(editEnabled);
+  ui->actionSelectAll->setEnabled(editEnabled);
+  ui->actionZoomIn->setEnabled(editEnabled);
+  ui->actionZoomOut->setEnabled(editEnabled);
+  ui->actionZoomReset->setEnabled(editEnabled);
+  ui->actionZoom100->setEnabled(editEnabled);
+  if (editEnabled && scene_ && scene_->undoStack()) {
+    ui->actionUndo->setEnabled(scene_->undoStack()->canUndo());
+    ui->actionRedo->setEnabled(scene_->undoStack()->canRedo());
+  } else {
+    ui->actionUndo->setEnabled(false);
+    ui->actionRedo->setEnabled(false);
+  }
+
+  if (target == 1) {
+    if (!rightDocksSaved_) {
+      elementsDockWasVisible_ = elementsDock_ ? !elementsDock_->isHidden() : false;
+      propertyDockWasVisible_ = propertyDock_ ? !propertyDock_->isHidden() : false;
+      rightDocksSaved_ = true;
+    }
+    if (elementsDock_)
+      elementsDock_->hide();
+    if (propertyDock_)
+      propertyDock_->hide();
+    if (testingWidget_) {
+      syncTestingPages(true);
+      testingWidget_->focusTerminal();
+    }
+  } else if (rightDocksSaved_) {
+    if (elementsDock_)
+      elementsDock_->setVisible(elementsDockWasVisible_);
+    if (propertyDock_)
+      propertyDock_->setVisible(propertyDockWasVisible_);
+    rightDocksSaved_ = false;
+  }
+}
+
+void MainWindow::navigateToBlockByAddress(int pageIndex, quint16 address) {
+  switchCentralMode(0);
+  if (pageIndex >= 0 && pageIndex < pages_.size()) {
+    if (pageIndex != activePageIndex_) {
+      onPageChanged(pageIndex);
+      if (tabWidget_)
+        tabWidget_->setActivePage(pageIndex);
+    }
+    if (scene_) {
+      MasterBlockElement *targetBlock = nullptr;
+      for (ShapeElement *el : scene_->allElements()) {
+        if (auto *block = dynamic_cast<MasterBlockElement *>(el)) {
+          if (block->address() == address) {
+            targetBlock = block;
+            break;
+          }
+        }
+      }
+      if (targetBlock) {
+        scene_->clearSelection();
+        targetBlock->setSelected(true);
+        if (view_)
+          view_->centerOn(targetBlock);
+      }
+    }
+  }
 }
 
 void MainWindow::updateWindowTitle() {
@@ -337,6 +542,8 @@ void MainWindow::setupUiConnections() {
           &MainWindow::onAddPage);
   connect(tabWidget_, &CanvasTabWidget::pageChanged, this,
           &MainWindow::onPageChanged);
+  connect(tabWidget_, &CanvasTabWidget::pageCloseRequested, this,
+          &MainWindow::onClosePage);
 
   // Правка
   connect(ui->actionUndo, &QAction::triggered, this, [this]() {
@@ -625,6 +832,17 @@ void MainWindow::createDockWindows() {
   ui->menuView->addAction(libraryDock_->toggleViewAction());
   ui->menuView->addAction(elementsDock_->toggleViewAction());
   ui->menuView->addAction(propertyDock_->toggleViewAction());
+
+  ui->menuView->addSeparator();
+  auto *actionToggleTesting =
+      new QAction(QStringLiteral("Тестирование К1804"), this);
+  actionToggleTesting->setShortcut(QKeySequence(QStringLiteral("Ctrl+T")));
+  connect(actionToggleTesting, &QAction::triggered, this, [this]() {
+    const int next =
+        (centralStack_ && centralStack_->currentIndex() == 1) ? 0 : 1;
+    switchCentralMode(next);
+  });
+  ui->menuView->addAction(actionToggleTesting);
 }
 
 void MainWindow::onNewProject() {
@@ -656,6 +874,7 @@ void MainWindow::onNewProject() {
     if (libraryDock_) libraryDock_->setScene(scene_);
     if (propertyDock_) propertyDock_->setScene(scene_);
     scene_->clearAll();
+    syncTestingPages(centralStack_ && centralStack_->currentIndex() == 1);
     for (int i = 1; i < oldPages.size(); ++i)
       delete oldPages[i].scene;
 
@@ -706,6 +925,7 @@ void MainWindow::onOpenProject() {
       if (libraryDock_) libraryDock_->setScene(scene_);
       if (propertyDock_) propertyDock_->setScene(scene_);
     }
+    syncTestingPages(centralStack_ && centralStack_->currentIndex() == 1);
     for (const auto &page : oldPages)
       delete page.scene;
     updateWindowTitle();

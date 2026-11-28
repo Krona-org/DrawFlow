@@ -472,6 +472,25 @@ QPushButton#pageTabBtn[active="true"] {
   font-size: 12px;
 }
 
+QPushButton#pageTabBtn[hasClose="true"] {
+  padding-right: 22px;
+}
+
+QToolButton#pageCloseBtn {
+  background: transparent;
+  border: none;
+  border-radius: 3px;
+  color: #64748B;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 0px;
+}
+
+QToolButton#pageCloseBtn:hover {
+  background-color: #FCA5A5;
+  color: #991B1B;
+}
+
 QToolButton#addPageBtn,
 QPushButton#addPageBtn {
   background: transparent;
@@ -814,4 +833,138 @@ QLabel#lblAppVersion {
   font-weight: 600;
   padding: 2px 10px;
   background: transparent;
+}
+
+/* ==================== 12. Mode Tabs & K1804 Testing Frame ==================== */
+QWidget#modeTabBar {
+  background-color: #D8DEE9;
+  border-bottom: 1px solid #C2C9D6;
+}
+
+QPushButton#modeTabBtn {
+  background-color: transparent;
+  color: #4C566A;
+  border: none;
+  border-bottom: 2px solid transparent;
+  border-right: 1px solid #C2C9D6;
+  border-radius: 0px;
+  padding: 4px 16px;
+  font-weight: 500;
+  font-size: 12px;
+}
+
+QPushButton#modeTabBtn:hover {
+  background-color: #E5E9F0;
+  color: #1E242B;
+}
+
+QPushButton#modeTabBtn[active="true"] {
+  background-color: #ECEFF4;
+  color: #1D4ED8;
+  border-bottom: 2px solid #2563EB;
+  border-right: 1px solid #C2C9D6;
+  border-radius: 0px;
+  padding: 4px 16px;
+  font-weight: 700;
+  font-size: 12px;
+}
+
+QWidget#testingTopBar {
+  background-color: #E5E9F0;
+  border-bottom: 1px solid #C2C9D6;
+}
+
+QWidget#testingInspector {
+  background-color: #ECEFF4;
+  border-left: 1px solid #C2C9D6;
+}
+
+QWidget#testingInspector QScrollArea,
+QWidget#testingInspectorContent {
+  background-color: transparent;
+}
+
+QPlainTextEdit#k1804Terminal {
+  background-color: #11161d;
+  color: #e2e8f0;
+  border: none;
+  font-family: "Consolas", "Courier New", monospace;
+  font-size: 14px;
+  selection-background-color: #315a88;
+  selection-color: #ffffff;
+}
+
+QLabel#testingSectionTitle {
+  color: #1E3A8A;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  background: transparent;
+}
+
+QLabel#testingHintLabel {
+  color: #64748B;
+  font-size: 11px;
+  background: transparent;
+}
+
+QLabel#testingStatusLabel {
+  color: #1E242B;
+  font-family: "Consolas", "Courier New", monospace;
+  font-size: 12px;
+  font-weight: 700;
+  background-color: #E2E8F0;
+  border: 1px solid #CBD5E1;
+  border-radius: 4px;
+  padding: 4px 10px;
+}
+
+QLabel#flagBadge {
+  background-color: #E2E8F0;
+  color: #475569;
+  border: 1px solid #CBD5E1;
+  border-radius: 4px;
+  padding: 3px 8px;
+  font-family: "Consolas", "Courier New", monospace;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+QLabel#flagBadge[active="true"] {
+  background-color: #DBEAFE;
+  color: #1D4ED8;
+  border: 1px solid #60A5FA;
+}
+
+QLabel#stackCell {
+  background-color: #F8FAFC;
+  color: #0F172A;
+  border: 1px solid #CBD5E1;
+  border-radius: 4px;
+  padding: 3px 8px;
+  font-family: "Consolas", "Courier New", monospace;
+  font-size: 12px;
+}
+
+QLabel#stackCell[changed="true"] {
+  background-color: #DBEAFE;
+  color: #1D4ED8;
+  border: 1px solid #60A5FA;
+  font-weight: 700;
+}
+
+QTableWidget#registerTable {
+  background-color: #F8FAFC;
+  color: #0F172A;
+  gridline-color: #CBD5E1;
+  border: 1px solid #CBD5E1;
+  border-radius: 4px;
+  font-family: "Consolas", "Courier New", monospace;
+  font-size: 12px;
+  selection-background-color: #DBEAFE;
+  selection-color: #1E3A8A;
+}
+
+QTableWidget#registerTable::item {
+  padding: 0px 6px;
 }

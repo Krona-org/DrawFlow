@@ -10,6 +10,8 @@
 
 class QActionGroup;
 class QComboBox;
+class QPushButton;
+class QStackedWidget;
 class QToolButton;
 
 QT_BEGIN_NAMESPACE
@@ -17,6 +19,8 @@ namespace Ui { class MainWindow; }
 QT_END_NAMESPACE
 
 namespace editor {
+
+class K1804TestingWidget;
 
 class MainWindow : public QMainWindow {
     Q_OBJECT
@@ -39,6 +43,9 @@ private slots:
 
     void onPageChanged(int index);
     void onAddPage();
+    void onClosePage(int index);
+    void switchCentralMode(int modeIndex);
+    void navigateToBlockByAddress(int pageIndex, quint16 address);
 
 private:
     void setupUiConnections();
@@ -47,6 +54,7 @@ private:
     void applyStrictMinimalistTheme();
     void updateWindowTitle();
     void refreshUpdateButtonGeometry();
+    void syncTestingPages(bool activateReload = false);
 
     void connectScene(CanvasScene *scene);
 
@@ -66,9 +74,18 @@ private:
     CanvasView *view_ = nullptr;
     CanvasTabWidget *tabWidget_ = nullptr;
 
+    QWidget *modeTabBar_ = nullptr;
+    QPushButton *btnModeSchema_ = nullptr;
+    QPushButton *btnModeTesting_ = nullptr;
+    QStackedWidget *centralStack_ = nullptr;
+    K1804TestingWidget *testingWidget_ = nullptr;
+
     ElementsLibraryFrame *libraryDock_ = nullptr;
     WindowElementsFrame *elementsDock_ = nullptr;
     ElementPropertyFrame *propertyDock_ = nullptr;
+    bool rightDocksSaved_ = false;
+    bool elementsDockWasVisible_ = true;
+    bool propertyDockWasVisible_ = true;
 
     QActionGroup *toolActionGroup_ = nullptr;
     QComboBox *comboGridStep_ = nullptr;

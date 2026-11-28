@@ -21,16 +21,19 @@ public:
     void setZoomText(const QString &text);
     int pageCount() const { return pageButtons_.size(); }
     void setPages(const QStringList &names, int activeIndex = 0);
+    void setActivePage(int index);
 
 signals:
     void pageChanged(int index);
     void pageAdded();
+    void pageCloseRequested(int index);
 
 private slots:
     void onAddPageClicked();
     void onPageButtonClicked();
 
 private:
+    QPushButton *createPageButton(const QString &name);
     void updatePageButtonsStyle();
 
     CanvasView *view_ = nullptr;
