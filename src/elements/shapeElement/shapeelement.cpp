@@ -102,7 +102,7 @@ QRectF ShapeElement::handleRect(ResizeHandle handle) const {
 }
 
 ResizeHandle ShapeElement::handleAt(const QPointF &localPos) const {
-    if (!isSelected()) {
+    if (!supportsResizeHandles() || !isSelected()) {
         return ResizeHandle::None;
     }
 
@@ -137,14 +137,14 @@ void ShapeElement::moveHandle(ResizeHandle handle, const QPointF &currentScenePo
 }
 
 QRectF ShapeElement::boundingRect() const {
-    qreal extra = borderWidth_ / 2.0 + handleSize() + 8.0;
+    qreal extra = borderWidth_ / 2.0 + (supportsResizeHandles() ? handleSize() : 0.0) + 8.0;
     return rect_.normalized().adjusted(-extra, -extra, extra, extra);
 }
 
 QPainterPath ShapeElement::shape() const {
     QPainterPath path;
     path.addRect(rect_.normalized());
-    if (isSelected()) {
+    if (supportsResizeHandles() && isSelected()) {
         static const ResizeHandle handles[] = {
             ResizeHandle::TopLeft, ResizeHandle::Top, ResizeHandle::TopRight,
             ResizeHandle::Right, ResizeHandle::BottomRight, ResizeHandle::Bottom,
@@ -204,20 +204,22 @@ void ShapeElement::paint(QPainter *painter, const QStyleOptionGraphicsItem *opti
         painter->setBrush(Qt::NoBrush);
         painter->drawRect(r);
 
-        // Маркеры с белой заливкой и акцентной синей рамкой
-        QPen handlePen(QColor(37, 99, 235), 1.5);
-        handlePen.setCosmetic(true);
-        painter->setPen(handlePen);
-        painter->setBrush(Qt::white);
+        if (supportsResizeHandles()) {
+            // Маркеры с белой заливкой и акцентной синей рамкой
+            QPen handlePen(QColor(37, 99, 235), 1.5);
+            handlePen.setCosmetic(true);
+            painter->setPen(handlePen);
+            painter->setBrush(Qt::white);
 
-        static const ResizeHandle handles[] = {
-            ResizeHandle::TopLeft, ResizeHandle::Top, ResizeHandle::TopRight,
-            ResizeHandle::Right, ResizeHandle::BottomRight, ResizeHandle::Bottom,
-            ResizeHandle::BottomLeft, ResizeHandle::Left
-        };
+            static const ResizeHandle handles[] = {
+                ResizeHandle::TopLeft, ResizeHandle::Top, ResizeHandle::TopRight,
+                ResizeHandle::Right, ResizeHandle::BottomRight, ResizeHandle::Bottom,
+                ResizeHandle::BottomLeft, ResizeHandle::Left
+            };
 
-        for (ResizeHandle h : handles) {
-            painter->drawRect(handleRect(h));
+            for (ResizeHandle h : handles) {
+                painter->drawRect(handleRect(h));
+            }
         }
     }
 

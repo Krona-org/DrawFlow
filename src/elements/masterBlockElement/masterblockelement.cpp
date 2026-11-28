@@ -263,37 +263,34 @@ void MasterBlockElement::drawPortMarker(QPainter *painter, const QPointF &pt,
 
   if (isSnapping) {
     // Активный порт примагничивания: зеленый прицел с подсветкой
-    QPen haloPen(QColor(16, 185, 129, 90), 4.0);
-    haloPen.setCosmetic(true);
+    QPen haloPen(QColor(16, 185, 129, 90), 3.0);
     painter->setPen(haloPen);
     painter->setBrush(Qt::NoBrush);
     painter->drawEllipse(pt, 7.0, 7.0);
 
-    QPen ringPen(QColor(16, 185, 129), 2.0);
-    ringPen.setCosmetic(true);
+    QPen ringPen(QColor(16, 185, 129), 1.5);
     painter->setPen(ringPen);
     painter->setBrush(QColor(236, 253, 245));
     painter->drawEllipse(pt, 5.0, 5.0);
   } else if (isHovered) {
     // Подсвеченный при наведении порт: синий ореол
-    QPen ringPen(QColor(37, 99, 235), 2.0);
-    ringPen.setCosmetic(true);
+    QPen ringPen(QColor(37, 99, 235), 1.5);
     painter->setPen(ringPen);
     painter->setBrush(QColor(219, 234, 254));
     painter->drawEllipse(pt, 6.0, 6.0);
   } else if (showPortsAlways_) {
     // Режим подключения: полупрозрачные синие точки магнитов на всех портах
-    QPen ringPen(QColor(37, 99, 235, 170), 1.5);
-    ringPen.setCosmetic(true);
+    QPen ringPen(QColor(37, 99, 235, 170), 1.25);
     painter->setPen(ringPen);
     painter->setBrush(QColor(239, 246, 255, 220));
     painter->drawEllipse(pt, 4.5, 4.5);
   }
 
-  // Синий крестик «x» как в оригинале Visio
-  QColor crossColor = isSnapping ? QColor(16, 185, 129) : (showPortsAlways_ ? QColor(37, 99, 235) : QColor(0, 70, 228));
-  QPen xPen(crossColor, 2.0, Qt::SolidLine, Qt::SquareCap);
-  xPen.setCosmetic(true);
+  // Статичный крестик «x» в координатах блока (без cosmetic-пера: масштабируется пропорционально блоку)
+  QColor crossColor = isSnapping ? QColor(16, 185, 129)
+                                 : (showPortsAlways_ ? QColor(37, 99, 235)
+                                                     : QColor(0, 70, 228));
+  QPen xPen(crossColor, 1.25, Qt::SolidLine, Qt::FlatCap);
   painter->setPen(xPen);
 
   const qreal d = 3.5;

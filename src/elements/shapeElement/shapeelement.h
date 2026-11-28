@@ -63,6 +63,7 @@ public:
     void setFillStyle(Qt::BrushStyle style);
 
     // Хэндлы изменения размера
+    virtual bool supportsResizeHandles() const { return true; }
     virtual ResizeHandle handleAt(const QPointF &localPos) const;
     virtual void startHandleDrag(ResizeHandle handle, const QPointF &startScenePos);
     virtual void moveHandle(ResizeHandle handle, const QPointF &currentScenePos, bool snapToGrid = false, qreal gridSize = 20.0);

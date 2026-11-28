@@ -60,6 +60,7 @@ public:
   bool showPortsAlways() const { return showPortsAlways_; }
 
   // Изменение размера и границы
+  bool supportsResizeHandles() const override { return false; }
   QRectF boundingRect() const override;
   QPainterPath shape() const override;
 
