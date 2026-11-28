@@ -66,11 +66,10 @@ void CanvasTabWidget::setZoomText(const QString &text) {
     zoomLabel_->setText(text);
   }
 }
-
 void CanvasTabWidget::setPages(const QStringList &names, int activeIndex) {
-  for (QPushButton *btn : pageButtons_) {
+  for (auto btn : pageButtons_) {
     pagesLayout_->removeWidget(btn);
-    delete btn;
+    btn->deleteLater();
   }
   pageButtons_.clear();
 
@@ -169,7 +168,8 @@ void CanvasTabWidget::updatePageButtonsStyle() {
     QPushButton *btn = pageButtons_[i];
     btn->setProperty("active", i == currentPageIndex_);
     btn->setProperty("hasClose", canClose);
-    if (auto *closeBtn = btn->findChild<QToolButton *>(QStringLiteral("pageCloseBtn"))) {
+    if (auto *closeBtn =
+            btn->findChild<QToolButton *>(QStringLiteral("pageCloseBtn"))) {
       closeBtn->setVisible(canClose);
     }
     ThemeManager::refreshWidgetStyle(btn);
