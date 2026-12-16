@@ -90,3 +90,23 @@ editor_qt6/
 ├── CMakeLists.txt
 └── README.md
 ```
+
+## Переносимая сборка для Linux
+
+Нужны CMake, Ninja, компилятор C++17, Qt 6 с qmake6, SVG, Test и плагином XCB.
+Для Wayland установите плагины Qt Wayland перед упаковкой. Используйте один
+комплект Qt для сборки и qmake6. В корне проекта выполните
+
+```bash
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build build --parallel 4
+QT_QPA_PLATFORM=offscreen ctest --test-dir build --output-on-failure
+./scripts/package-linux.sh build/drawflow DrawFlow-Linux
+./DrawFlow-Linux/DrawFlow
+```
+
+Скрипт создаёт новую папку, копирует библиотеки Qt и проверяет запуск
+без дисплея. При переносе копируйте папку целиком. Требуются совместимые
+системные библиотеки Linux, включая glibc, графический стек и зависимости
+Qt. Используйте сборку на совместимом дистрибутиве той же архитектуры.
+Автоматическая проверка обновлений при запуске включена только в Windows.
