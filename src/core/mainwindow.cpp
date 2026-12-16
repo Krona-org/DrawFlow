@@ -223,12 +223,14 @@ MainWindow::MainWindow(QWidget *parent)
     QCoreApplication::quit();
   });
 
+#ifdef Q_OS_WIN
   // Запуск тихой проверки обновлений через 1 секунду после старта
   QTimer::singleShot(1000, this, [this]() {
     if (updateManager_) {
       updateManager_->checkForUpdates(true);
     }
   });
+#endif
 }
 
 MainWindow::~MainWindow() { delete ui; }
